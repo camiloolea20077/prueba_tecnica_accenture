@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: franchise-api
+
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:franchise_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:1234}
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    com.accenture.franchise: DEBUG
+    org.springframework.r2dbc: INFO

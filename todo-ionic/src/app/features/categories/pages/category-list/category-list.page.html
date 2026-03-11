@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Categorías</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+    <ion-item-sliding
+      *ngFor="let cat of categories$ | async; trackBy: trackById"
+      #slidingItem>
+
+      <ion-item>
+        <div
+          slot="start"
+          class="color-dot"
+          [style.background]="cat.color">
+        </div>
+        <ion-label>
+          <h2>{{ cat.name }}</h2>
+        </ion-label>
+      </ion-item>
+
+      <!-- Swipe right to edit -->
+      <ion-item-options side="start">
+        <ion-item-option color="primary" (click)="editCategory(cat); slidingItem.close()">
+          <ion-icon slot="icon-only" name="create"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+
+      <!-- Swipe left to delete -->
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="deleteCategory(cat); slidingItem.close()">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+
+    </ion-item-sliding>
+
+    <div *ngIf="(categories$ | async)?.length === 0" class="empty-state">
+      <ion-icon name="color-palette" size="large"></ion-icon>
+      <p>No hay categorías creadas</p>
+    </div>
+  </ion-list>
+</ion-content>
+
+<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab-button (click)="addCategory()">
+    <ion-icon name="add"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

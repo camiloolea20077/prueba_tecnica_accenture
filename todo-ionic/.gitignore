@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+.node_modules
+# build output
+www/
+dist/
+
+# Capacitor
+android/
+ios/
+.angular
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment (never commit real keys)
+src/environments/environment.prod.ts
+
+# Test coverage
+coverage/

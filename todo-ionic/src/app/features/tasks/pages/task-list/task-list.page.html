@@ -1,0 +1,111 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      Mis Tareas
+      <ion-badge *ngIf="(pendingCount$ | async)! > 0" color="warning" slot="end">
+        {{ pendingCount$ | async }}
+      </ion-badge>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToCategories()">
+        <ion-icon slot="icon-only" name="pricetag"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Stats panel — controlled by Remote Config feature flag -->
+  <ng-container *ngIf="showStats$ | async">
+    <ng-container *ngIf="vm$ | async as vm">
+      <ion-card class="stats-card">
+        <ion-card-content>
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="stat-value">{{ vm.totalTasks }}</span>
+              <span class="stat-label">Total</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ vm.completedTasks }}</span>
+              <span class="stat-label">Completadas</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ vm.completionRate }}%</span>
+              <span class="stat-label">Progreso</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </ng-container>
+
+  <!-- Category filter chips -->
+  <div class="category-chips" *ngIf="categories$ | async as categories">
+    <ion-chip
+      [class.selected]="(selectedCatId$ | async) === null"
+      (click)="onCategoryFilter(null)">
+      Todas
+    </ion-chip>
+    <ion-chip
+      *ngFor="let cat of categories"
+      [class.selected]="(selectedCatId$ | async) === cat.id"
+      [style.--background]="(selectedCatId$ | async) === cat.id ? cat.color : ''"
+      [style.--color]="(selectedCatId$ | async) === cat.id ? '#fff' : ''"
+      (click)="onCategoryFilter(cat.id)">
+      {{ cat.name }}
+    </ion-chip>
+  </div>
+
+  <!-- Status filter segments -->
+  <ion-segment [value]="activeFilter$ | async" (ionChange)="onFilterChange($event)">
+    <ion-segment-button value="all">Todas</ion-segment-button>
+    <ion-segment-button value="active">Pendientes</ion-segment-button>
+    <ion-segment-button value="completed">Completadas</ion-segment-button>
+  </ion-segment>
+
+  <!-- Task list with trackBy for performance -->
+  <ion-list>
+    <ng-container *ngIf="filteredTasks$ | async as tasks">
+
+      <ion-item
+        *ngFor="let task of tasks; trackBy: trackByTaskId"
+        [class.completed-task]="task.completed"
+        (click)="showTaskOptions(task)"
+        button
+        detail="false">
+
+        <ion-checkbox
+          slot="start"
+          [checked]="task.completed"
+          (ionChange)="toggleTask(task)"
+          (click)="$event.stopPropagation()">
+        </ion-checkbox>
+
+        <ion-label>
+          <h2 [class.line-through]="task.completed">{{ task.title }}</h2>
+          <p *ngIf="task.description">{{ task.description }}</p>
+          <ng-container *ngIf="getCategoryById(task.categoryId) as cat">
+            <ion-note [style.color]="cat.color">{{ cat.name }}</ion-note>
+          </ng-container>
+        </ion-label>
+
+      </ion-item>
+
+      <!-- Empty state -->
+      <div *ngIf="tasks.length === 0" class="empty-state">
+        <ion-icon name="stats-chart" size="large"></ion-icon>
+        <p>No hay tareas aquí</p>
+      </div>
+
+    </ng-container>
+  </ion-list>
+
+</ion-content>
+
+<!-- FAB to add task -->
+<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab-button (click)="addTask()" color="primary">
+    <ion-icon name="add"></ion-icon>
+  </ion-fab-button>
+</ion-fab>
